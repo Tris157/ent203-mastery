@@ -3,7 +3,7 @@ import { ErrorCategory, QuestionPool, QuestionSeed, QuestionType } from "./types
 export interface ExamTemplateSeed {
   code: string;
   title: string;
-  examType: "DIAGNOSTIC" | "MINI_TEST" | "MASTERY_TEST" | "FINAL_MOCK";
+  examType: "DIAGNOSTIC" | "MINI_TEST" | "MASTERY_TEST" | "TEXTBOOK_BANK" | "FINAL_MOCK";
   unitId: number | null;
   description: string;
   durationMinutes: number;

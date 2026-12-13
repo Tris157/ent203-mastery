@@ -53,11 +53,12 @@ export function sanitizeExamQuestionForActiveAttempt(q: {
     } else if (q.contextText) {
       try {
         const parsed = JSON.parse(q.contextText) as {
+          audioKey?: string;
           title: string;
           turns: Array<{ speaker: string; gender: "male" | "female"; en: string }>;
         };
         audioPayload = {
-          lessonKey: `mock-audio-${q.code.slice(0, 6)}`,
+          lessonKey: parsed.audioKey || `mock-audio-${q.code.slice(0, 6)}`,
           title: parsed.title,
           audioUrl: null,
           audioNotice:
@@ -111,6 +112,98 @@ export async function selectQuestionsForTemplate(template: {
       take: template.totalQuestions,
     });
     return qs;
+  }
+
+  if (template.examType === "TEXTBOOK_BANK") {
+    // 1. Multi-Unit Skill Focused Textbook Drills (never pull from unseen MOCK_1..MOCK_5!)
+    if (template.poolTag === "TB_SKILL_VOCAB") {
+      const perUnitBatches = await Promise.all(
+        Array.from({ length: 10 }, (_, idx) =>
+          prisma.question.findMany({
+            where: {
+              ...baseWhere,
+              unitId: idx + 1,
+              skill: "VOCABULARY",
+              NOT: { pool: { startsWith: "MOCK_" } },
+            },
+            orderBy: { code: "asc" },
+            take: idx < 5 ? 3 : 2,
+          })
+        )
+      );
+      return perUnitBatches.flat().slice(0, template.totalQuestions);
+    }
+
+    if (template.poolTag === "TB_SKILL_READING") {
+      // Pick 4 complete multi-unit reading passages (5 questions each = 20 Qs, grouped consecutively by passage)
+      const targetUnits = [1, 4, 7, 10];
+      const collected = [];
+      for (const uId of targetUnits) {
+        const passage = await prisma.readingPassage.findFirst({
+          where: { unitId: uId, published: true, verificationStatus: "VERIFIED" },
+          orderBy: { code: "asc" },
+        });
+        if (passage) {
+          const pQs = await prisma.question.findMany({
+            where: {
+              ...baseWhere,
+              readingPassageId: passage.id,
+              NOT: { pool: { startsWith: "MOCK_" } },
+            },
+            orderBy: { code: "asc" },
+            take: 5,
+          });
+          collected.push(...pQs);
+        }
+      }
+      if (collected.length < template.totalQuestions) {
+        const extra = await prisma.question.findMany({
+          where: {
+            ...baseWhere,
+            skill: "READING",
+            NOT: { pool: { startsWith: "MOCK_" } },
+          },
+          orderBy: [{ unitId: "asc" }, { code: "asc" }],
+          take: template.totalQuestions,
+        });
+        const merged = Array.from(new Map([...collected, ...extra].map((q) => [q.id, q])).values());
+        return merged.slice(0, template.totalQuestions);
+      }
+      return collected.slice(0, template.totalQuestions);
+    }
+
+    if (template.poolTag === "TB_SKILL_LISTENING") {
+      // Pick 3 complete multi-unit listening lessons (5 questions each = 15 Qs, grouped by audio clip)
+      const targetUnits = [2, 5, 9];
+      const collected = [];
+      for (const uId of targetUnits) {
+        const lesson = await prisma.listeningLesson.findFirst({
+          where: { unitId: uId, published: true, verificationStatus: "VERIFIED" },
+          orderBy: { code: "asc" },
+        });
+        if (lesson) {
+          const lQs = await prisma.question.findMany({
+            where: {
+              ...baseWhere,
+              listeningLessonId: lesson.id,
+              NOT: { pool: { startsWith: "MOCK_" } },
+            },
+            orderBy: { code: "asc" },
+            take: 5,
+          });
+          collected.push(...lQs);
+        }
+      }
+      return collected.slice(0, template.totalQuestions);
+    }
+
+    // 2. Dedicated Textbook Exam Pools (TB_MIDTERM_U1_U5, TB_PROGRESS_U6_U10, TB_FULL_1..3, TB_BOOSTER_GRAMMAR, TB_TRAPS)
+    const dedicated = await prisma.question.findMany({
+      where: { ...baseWhere, pool: template.poolTag },
+      orderBy: { code: "asc" },
+      take: template.totalQuestions,
+    });
+    return dedicated;
   }
 
   if (template.examType === "DIAGNOSTIC") {
@@ -269,6 +362,8 @@ export async function finalizeExamAttempt(params: {
       ? "MINI_TEST"
       : attempt.examTemplate.examType === "MASTERY_TEST"
       ? "MASTERY_TEST"
+      : attempt.examTemplate.examType === "TEXTBOOK_BANK"
+      ? "TEXTBOOK_BANK"
       : "FINAL_MOCK";
 
   for (const qId of questionIds) {

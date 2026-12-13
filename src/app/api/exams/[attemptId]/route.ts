@@ -122,6 +122,8 @@ export async function GET(_req: Request, context: { params: Promise<{ attemptId:
         explanationVi: q.explanationVi,
         formulaRef: q.formulaRef,
         evidenceQuote: q.evidenceQuote,
+        sourceDoc: q.sourceDoc,
+        sourcePage: q.sourcePage,
       };
     }),
   });

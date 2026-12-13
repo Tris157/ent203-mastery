@@ -12,6 +12,8 @@ import {
   SPEAKING_POSTERS_20,
   SPEAKING_QA_100,
   SPEAKING_ROLE_PLAYS_20,
+  TEXTBOOK_BANK_QUESTIONS,
+  TEXTBOOK_EXAM_TEMPLATES,
   UNITS_DATA,
   VOCABULARY_QUESTIONS,
 } from "../src/data/knowledge-base";
@@ -66,6 +68,25 @@ function main() {
   const finalMockTemplates = EXAM_TEMPLATES.filter((t) => t.examType === "FINAL_MOCK");
   if (finalMockTemplates.length < 5) fail(`Expected >=5 final mock templates, got ${finalMockTemplates.length}`, errors);
 
+  const textbookTemplates = EXAM_TEMPLATES.filter((t) => t.examType === "TEXTBOOK_BANK");
+  if (textbookTemplates.length < 10) fail(`Expected >=10 textbook bank templates, got ${textbookTemplates.length}`, errors);
+  if (TEXTBOOK_BANK_QUESTIONS.length < 195) {
+    fail(`Expected >=195 textbook exam bank questions, got ${TEXTBOOK_BANK_QUESTIONS.length}`, errors);
+  }
+  const expectedTbPools: Record<string, number> = {
+    TB_MIDTERM_U1_U5: 30,
+    TB_PROGRESS_U6_U10: 30,
+    TB_FULL_1: 30,
+    TB_FULL_2: 30,
+    TB_FULL_3: 30,
+    TB_BOOSTER_GRAMMAR: 25,
+    TB_TRAPS: 20,
+  };
+  for (const [poolName, minCount] of Object.entries(expectedTbPools)) {
+    const actual = TEXTBOOK_BANK_QUESTIONS.filter((q) => q.pool === poolName).length;
+    if (actual < minCount) fail(`Textbook pool ${poolName} has only ${actual} questions (expected >=${minCount})`, errors);
+  }
+
   // 2. Unit 1–10 Coverage checks
   for (let u = 1; u <= 10; u++) {
     if (!GRAMMAR_TOPICS.some((g) => g.unitId === u)) fail(`Missing GrammarTopic for Unit ${u}`, errors);
@@ -114,6 +135,7 @@ function main() {
     ...VOCABULARY_QUESTIONS,
     ...readingQs,
     ...listeningQs,
+    ...TEXTBOOK_BANK_QUESTIONS,
     ...MOCK_EXAM_QUESTIONS,
   ];
 
@@ -205,6 +227,7 @@ function main() {
   console.log(`Reading Passages/Qs:   ${ALL_READING_PASSAGES.length} passages / ${readingQs.length} Qs`);
   console.log(`Listening Lessons/Qs:  ${ALL_LISTENING_LESSONS.length} lessons / ${listeningQs.length} Qs`);
   console.log(`Speaking Bank:         ${ALL_SPEAKING_TOPICS.length} total (${SPEAKING_QA_100.length} Q&A, ${SPEAKING_LONG_TOPICS_30.length} Long-Turn, ${SPEAKING_ROLE_PLAYS_20.length} Role-Plays, ${SPEAKING_POSTERS_20.length} Posters)`);
+  console.log(`Textbook Exam Bank:    ${TEXTBOOK_BANK_QUESTIONS.length} fresh Qs across ${TEXTBOOK_EXAM_TEMPLATES.length} open Top Notch 2 Exam Sets`);
   console.log(`Unseen Final Mock Qs:  ${MOCK_EXAM_QUESTIONS.length} across ${finalMockTemplates.length} Final Mock Exams`);
   console.log(`Total Exam Templates:  ${EXAM_TEMPLATES.length}`);
   console.log(`TOTAL QUESTIONS BANK:  ${allQuestions.length}`);

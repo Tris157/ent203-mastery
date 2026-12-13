@@ -14,6 +14,8 @@ import {
   SPEAKING_POSTERS_20,
   SPEAKING_QA_100,
   SPEAKING_ROLE_PLAYS_20,
+  TEXTBOOK_BANK_QUESTIONS,
+  TEXTBOOK_EXAM_TEMPLATES,
   VOCABULARY_QUESTIONS,
 } from "@/data/knowledge-base";
 
@@ -81,15 +83,20 @@ describe("Knowledge Base Content Minimums & Uniqueness", () => {
     expect(SPEAKING_ROLE_PLAYS_20.length).toBeGreaterThanOrEqual(20);
     expect(SPEAKING_POSTERS_20.length).toBeGreaterThanOrEqual(20);
     expect(ALL_SPEAKING_TOPICS.length).toBeGreaterThanOrEqual(170);
+    expect(TEXTBOOK_BANK_QUESTIONS.length).toBeGreaterThanOrEqual(195);
+    expect(TEXTBOOK_EXAM_TEMPLATES.length).toBeGreaterThanOrEqual(10);
+    expect(TEXTBOOK_EXAM_TEMPLATES.every((t) => !t.requiresMasteryGate)).toBe(true);
+    expect(EXAM_TEMPLATES.filter((t) => t.examType === "TEXTBOOK_BANK").length).toBeGreaterThanOrEqual(10);
     expect(EXAM_TEMPLATES.filter((t) => t.examType === "FINAL_MOCK").length).toBeGreaterThanOrEqual(5);
   });
 
-  it("ensures all 5 Final Mock pools have ZERO prompt overlap with non-mock practice questions", () => {
+  it("ensures all 5 Final Mock pools have ZERO prompt overlap with non-mock practice & textbook bank questions", () => {
     const practicePrompts = new Set([
       ...ALL_GRAMMAR_QUESTIONS.map((q) => q.prompt.trim().toLowerCase()),
       ...VOCABULARY_QUESTIONS.map((q) => q.prompt.trim().toLowerCase()),
       ...ALL_READING_PASSAGES.flatMap((p) => p.questions.map((q) => q.prompt.trim().toLowerCase())),
       ...ALL_LISTENING_LESSONS.flatMap((l) => l.questions.map((q) => q.prompt.trim().toLowerCase())),
+      ...TEXTBOOK_BANK_QUESTIONS.map((q) => q.prompt.trim().toLowerCase()),
     ]);
 
     for (const mq of MOCK_EXAM_QUESTIONS) {

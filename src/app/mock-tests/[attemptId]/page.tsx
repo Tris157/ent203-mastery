@@ -48,6 +48,8 @@ interface ReviewItem {
   explanationVi: string;
   formulaRef: string | null;
   evidenceQuote: string | null;
+  sourceDoc?: string | null;
+  sourcePage?: string | null;
 }
 
 interface ExamPayload {
@@ -388,7 +390,11 @@ export default function ExamAttemptPage() {
                   <strong className="text-emerald-700 dark:text-emerald-300">{item.correctAnswer}</strong>
                 </p>
                 <p className="text-slate-700 dark:text-slate-300">{item.explanationVi}</p>
-                {item.evidenceQuote && <p className="italic text-slate-500">📌 Dẫn chứng: {item.evidenceQuote}</p>}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  {item.formulaRef && <span>📐 Công thức: <strong>{item.formulaRef}</strong></span>}
+                  {item.sourcePage && <span>📖 Nguồn sách: <strong>{item.sourcePage}</strong></span>}
+                  {item.evidenceQuote && <span className="italic">📌 Dẫn chứng: {item.evidenceQuote}</span>}
+                </div>
               </div>
             ))}
           </div>

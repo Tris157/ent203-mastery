@@ -52,7 +52,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/speaking", label: "Luyện nói (Speaking)", shortTitle: "Speaking Simulator", icon: Mic, group: "SKILLS" },
 
   { href: "/practice", label: "Luyện tập tổng hợp", shortTitle: "Practice Arena", icon: Dumbbell, group: "EXAM" },
-  { href: "/mock-tests", label: "Phòng thi thử (Mock)", shortTitle: "Mock Test Center", icon: ClipboardCheck, group: "EXAM" },
+  { href: "/mock-tests", label: "Ngân hàng Đề & Mock", shortTitle: "Ngân hàng Đề Top Notch 2 & Mock", icon: ClipboardCheck, group: "EXAM" },
   { href: "/cram", label: "Ôn cấp tốc (Cram)", shortTitle: "Cram Mode", icon: Zap, group: "EXAM" },
   { href: "/ai-teacher", label: "Gia sư AI", shortTitle: "AI Teacher", icon: Bot, group: "EXAM" },
 

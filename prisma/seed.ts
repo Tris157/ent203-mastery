@@ -10,6 +10,7 @@ import {
   GRAMMAR_TOPICS,
   MOCK_EXAM_QUESTIONS,
   SOURCE_DOCUMENTS,
+  TEXTBOOK_BANK_QUESTIONS,
   UNITS_DATA,
   VOCABULARY_QUESTIONS,
 } from "../src/data/knowledge-base";
@@ -488,10 +489,11 @@ async function main() {
     });
   }
 
-  // 9. Grammar (320), Vocabulary (330), and Unseen Final Mock Questions (150)
+  // 9. Grammar (320), Vocabulary (330), Textbook Exam Bank (195), and Unseen Final Mock Questions (150)
   const standaloneQuestions = [
     ...ALL_GRAMMAR_QUESTIONS,
     ...VOCABULARY_QUESTIONS,
+    ...TEXTBOOK_BANK_QUESTIONS,
     ...MOCK_EXAM_QUESTIONS,
   ];
 

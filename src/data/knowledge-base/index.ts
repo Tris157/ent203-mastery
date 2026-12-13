@@ -17,7 +17,9 @@ export {
   SPEAKING_ROLE_PLAYS_20,
   SPEAKING_POSTERS_20,
 } from "./speaking-tasks-and-posters";
-export { MOCK_EXAM_QUESTIONS, EXAM_TEMPLATES } from "./mock-exams";
+export { MOCK_EXAM_QUESTIONS } from "./mock-exams";
+export type { ExamTemplateSeed } from "./mock-exams";
+export { TEXTBOOK_BANK_QUESTIONS, TEXTBOOK_EXAM_TEMPLATES } from "./textbook-exam-bank";
 
 import { VOCABULARY_U1_U5 } from "./vocabulary-u1-u5";
 import { VOCABULARY_U6_U10 } from "./vocabulary-u6-u10";
@@ -34,6 +36,10 @@ import {
   SPEAKING_ROLE_PLAYS_20,
   SPEAKING_POSTERS_20,
 } from "./speaking-tasks-and-posters";
+import { EXAM_TEMPLATES as BASE_EXAM_TEMPLATES } from "./mock-exams";
+import { TEXTBOOK_EXAM_TEMPLATES } from "./textbook-exam-bank";
+
+export const EXAM_TEMPLATES = [...BASE_EXAM_TEMPLATES, ...TEXTBOOK_EXAM_TEMPLATES];
 
 export const ALL_VOCABULARY = [...VOCABULARY_U1_U5, ...VOCABULARY_U6_U10];
 export const ALL_GRAMMAR_QUESTIONS = [...GRAMMAR_QUESTIONS_U1_U5, ...GRAMMAR_QUESTIONS_U6_U10];
