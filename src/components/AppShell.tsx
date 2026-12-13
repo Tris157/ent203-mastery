@@ -27,6 +27,7 @@ import {
   X,
   GraduationCap,
   Lock,
+  Compass,
 } from "lucide-react";
 
 interface NavItem {
@@ -39,6 +40,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Hôm nay & Tổng quan", shortTitle: "Tổng quan học tập", icon: LayoutDashboard, group: "DAILY" },
+  { href: "/guide", label: "Cách học từng bước", shortTitle: "Hướng dẫn học từng bước", icon: Compass, group: "DAILY" },
   { href: "/roadmap", label: "Lộ trình 10 Unit", shortTitle: "Lộ trình Adaptive", icon: Map, group: "DAILY" },
   { href: "/units", label: "Bài học Units 1–10", shortTitle: "Giáo trình Unit 1–10", icon: Layers, group: "DAILY" },
   { href: "/mistakes", label: "Sổ tay lỗi sai", shortTitle: "Sổ tay lỗi sai", icon: AlertTriangle, group: "DAILY" },
@@ -311,6 +313,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex items-center gap-2">
+              <Link
+                href="/guide"
+                className="motion-btn hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-teal-800 dark:text-teal-300 border border-teal-200/90 dark:border-teal-800/70 bg-teal-50/90 dark:bg-teal-950/40 hover:bg-teal-100/80 dark:hover:bg-teal-900/40"
+              >
+                <Compass className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                Cách học từng bước
+              </Link>
               <Link
                 href="/cram"
                 className="motion-btn hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-800 dark:text-amber-300 border border-amber-200/90 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/40 hover:bg-amber-100/80 dark:hover:bg-amber-900/40"

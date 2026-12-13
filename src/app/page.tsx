@@ -454,6 +454,13 @@ export default function DashboardPage() {
                 {nextAction.secondaryLabel}
                 <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" />
               </Link>
+
+              <Link
+                href="/guide"
+                className="motion-btn inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl text-teal-300 hover:text-white hover:bg-white/10 text-xs font-bold"
+              >
+                Xem hướng dẫn từng bước →
+              </Link>
             </div>
           </div>
 
