@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+
+# Database & Local State
+prisma/*.db
+!prisma/seed-template.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+*.sqlite
+*.sqlite3
+data/backups/*.json
+tsconfig.tsbuildinfo
+.vercel/
+
+# Environment
+.env
+.env*.local
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# Scratch / Logs
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.extracted_pdfs/

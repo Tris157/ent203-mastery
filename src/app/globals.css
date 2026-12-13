@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-page: #f5f7fb;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --border-subtle: #e2e8f0;
+  --accent-primary: #0d9488;
+  --accent-cobalt: #2563eb;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  --bg-page: #090d16;
+  --bg-sidebar: #0e1422;
+  --bg-card: #131926;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-subtle: #1e293b;
+  --accent-primary: #2dd4bf;
+  --accent-cobalt: #60a5fa;
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background-color: rgba(13, 148, 136, 0.2);
+  color: inherit;
+}
+
+*:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   DYNAMIC MOTION & ATMOSPHERIC SURFACE EFFECTS (60fps GPU)
+   ============================================================ */
+
+@keyframes auroraFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes auroraFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 20px, 0) scale(1.1);
+  }
+}
+
+@keyframes ctaShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes beamTravel {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  15%, 85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(420%);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes softPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%, 100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes panelFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-orb-a {
+  animation: auroraFloatA 11s ease-in-out infinite;
+}
+
+.hero-orb-b {
+  animation: auroraFloatB 14s ease-in-out infinite;
+}
+
+.hero-grid-pattern {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.hero-cta-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: ctaShimmer 3.2s var(--ease-out-expo) infinite;
+}
+
+.circuit-pulse {
+  animation: beamTravel 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.motion-panel-in {
+  animation: panelFadeSlide 240ms var(--ease-out-expo) both;
+}
+
+.motion-ping-ring {
+  animation: softPing 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.motion-btn {
+  transition: background-color 160ms var(--ease-standard),
+    border-color 160ms var(--ease-standard),
+    color 160ms var(--ease-standard),
+    box-shadow 200ms var(--ease-out-expo),
+    transform 130ms var(--ease-out-expo);
+}
+.motion-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.motion-shimmer {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.3s ease-in-out infinite;
+}
+.dark .motion-shimmer {
+  background: linear-gradient(90deg, #162032 25%, #22304a 50%, #162032 75%);
+  background-size: 200% 100%;
+}
+
+/* Smooth grid accordion */
+.motion-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 300ms var(--ease-out-expo), opacity 220ms ease-out;
+}
+.motion-accordion[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.motion-accordion-inner {
+  overflow: hidden;
+}
+
+/* 3D perspective helper for interactive flashcards */
+.perspective-1000 {
+  perspective: 1100px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb-a,
+  .hero-orb-b,
+  .hero-cta-shimmer,
+  .circuit-pulse,
+  .motion-ping-ring,
+  .motion-shimmer,
+  .motion-panel-in {
+    animation: none !important;
+  }
+  .motion-btn:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

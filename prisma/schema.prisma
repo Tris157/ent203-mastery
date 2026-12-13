@@ -1,0 +1,500 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  email           String           @unique
+  name            String
+  passwordHash    String
+  role            String           @default("LEARNER") // LEARNER | ADMIN
+  targetExamDate  DateTime?
+  dailyGoalMins   Int              @default(45)
+  themePreference String           @default("system") // light | dark | system
+  diagnosticDone  Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  examAttempts     ExamAttempt[]
+  userAnswers      UserAnswer[]
+  mistakes         Mistake[]
+  masteryProgress  MasteryProgress[]
+  studySessions    StudySession[]
+  reviewSchedules  ReviewSchedule[]
+  speakingAttempts SpeakingAttempt[]
+  aiMessages       AiChatMessage[]
+  revisions        ContentRevision[]
+}
+
+model SourceDocument {
+  id                 String   @id @default(cuid())
+  code               String   @unique
+  filename           String
+  title              String
+  pageCount          Int
+  sizeBytes          Int
+  levelAlignment     String   // ENT203_CORE | ENT203_SUPPLEMENTARY | OUT_OF_SCOPE | DUPLICATE
+  auditStatus        String   @default("VERIFIED") // VERIFIED | CORRECTED | DUPLICATE | MISSING
+  errorsFound        Int      @default(0)
+  notes              String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Unit {
+  id                  Int               @id // 1..10
+  slug                String            @unique
+  title               String
+  vietnameseTitle     String
+  overview            String
+  objectivesJson      String            // JSON string[]
+  grammarSummaryJson  String            // JSON string[]
+  vocabThemesJson     String            // JSON string[]
+  masteryThreshold    Int               @default(90)
+  orderIndex          Int
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  lessons             Lesson[]
+  grammarTopics       GrammarTopic[]
+  vocabularyItems     Vocabulary[]
+  readingPassages     ReadingPassage[]
+  listeningLessons    ListeningLesson[]
+  speakingTopics      SpeakingTopic[]
+  questions           Question[]
+  mistakes            Mistake[]
+  masteryProgress     MasteryProgress[]
+}
+
+model Lesson {
+  id                 String   @id @default(cuid())
+  unitId             Int
+  skill              String   // GRAMMAR | VOCABULARY | READING | LISTENING | SPEAKING
+  title              String
+  summary            String
+  orderIndex         Int
+  estimatedMinutes   Int      @default(20)
+  isRequired         Boolean  @default(true)
+  sourceType         String   @default("SOURCE_DOCUMENT")
+  verificationStatus String   @default("VERIFIED")
+  createdAt          DateTime @default(now())
+
+  unit               Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId, skill])
+}
+
+model GrammarTopic {
+  id                    String   @id @default(cuid())
+  code                  String   @unique
+  unitId                Int
+  title                 String
+  vietnameseTitle       String
+  isBooster             Boolean  @default(false)
+  difficulty            Int      @default(2) // 1..5
+  concept               String
+  formula               String
+  usageJson             String   // JSON string[]
+  signalsJson           String   // JSON string[]
+  examRecognitionJson   String   // JSON string[]
+  affirmativeForm       String
+  negativeForm          String
+  questionForm          String
+  specialCasesJson      String   // JSON string[]
+  memoryTipsJson        String   // JSON string[]
+  vietnameseTrapsJson   String   // JSON string[]
+  examplesJson          String   // JSON Array<{en, vi, difficulty, components: Array<{part, role, note}>}>
+  sourceDoc             String
+  sourcePage            String
+  sourceType            String   // SOURCE_DOCUMENT | CORRECTED_FROM_SOURCE | AI_AUTHORED | EXTERNAL_REFERENCE
+  verificationStatus    String   @default("VERIFIED")
+  published             Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  unit                  Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  questions             Question[]
+
+  @@index([unitId])
+}
+
+model Vocabulary {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  unitId              Int
+  word                String
+  partOfSpeech        String
+  ipa                 String
+  viPhonetic          String
+  viMeaning           String
+  exampleEn           String
+  exampleVi           String
+  collocationsJson    String   // JSON string[]
+  wordFamilyJson      String   // JSON string[]
+  synonymsJson        String   // JSON string[]
+  antonymsJson        String   // JSON string[]
+  confusableNote      String?
+  audioUrl            String?
+  difficulty          Int      @default(2) // 1..5
+  sourceDoc           String
+  sourcePage          String
+  sourceType          String   // SOURCE_DOCUMENT | CORRECTED_FROM_SOURCE | AI_AUTHORED | EXTERNAL_REFERENCE
+  verificationStatus  String   @default("VERIFIED")
+  published           Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  unit                Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+  @@index([word])
+}
+
+model ReadingPassage {
+  id                   String   @id @default(cuid())
+  code                 String   @unique
+  unitId               Int
+  title                String
+  topic                String
+  difficulty           Int      @default(2) // 1..5
+  estimatedMinutes     Int      @default(12)
+  paragraphsJson       String   // JSON Array<{id: string, en: string, vi: string, keywords: string[]}>
+  glossaryJson         String   // JSON Array<{term: string, ipa: string, vi: string, note: string}>
+  readingStrategyVi    String
+  sourceDoc            String
+  sourcePage           String
+  sourceType           String   // SOURCE_DOCUMENT | CORRECTED_FROM_SOURCE | AI_AUTHORED
+  isPersonalStudyOnly  Boolean  @default(false)
+  verificationStatus   String   @default("VERIFIED")
+  published            Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  unit                 Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  questions            Question[]
+
+  @@index([unitId])
+}
+
+model ListeningLesson {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  unitId              Int
+  title               String
+  format              String   // DIALOGUE | MONOLOGUE | ANNOUNCEMENT | INTERVIEW
+  difficulty          Int      @default(2) // 1..5
+  scenarioVi          String
+  audioUrl            String?  // Optional legally supplied audio URL; null -> TTS synthesis
+  audioNotice         String   @default("Âm thanh luyện tập được tổng hợp bằng giọng đọc TTS tự biên soạn theo chủ đề Top Notch 2, KHÔNG phải audio chính thức của FPT hoặc Pearson.")
+  transcriptJson      String   // JSON Array<{index: number, speaker: string, gender: "male"|"female", en: string, vi: string, keywords: string[]}>
+  sourceType          String   @default("AI_AUTHORED")
+  verificationStatus  String   @default("VERIFIED")
+  published           Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  unit                Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  questions           Question[]
+
+  @@index([unitId])
+}
+
+model SpeakingTopic {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  unitId              Int
+  category            String   // PERSONAL_QA | REFLEX_QA | EXTENSION_QA | LONG_TURN | ROLE_PLAY | POSTER
+  questionEn          String
+  questionVi          String
+  phoneticAid         String
+  basicAnswerEn       String
+  basicAnswerVi       String
+  basicPhonetic       String
+  advancedAnswerEn    String
+  advancedAnswerVi    String
+  grammarNotesVi      String
+  keywordsJson        String   // JSON string[]
+  followUpJson        String   // JSON string[]
+  posterDataJson      String?  // JSON structured poster visual card data for POSTER category
+  rolePlayScriptJson  String?  // JSON dialogue turns for ROLE_PLAY category
+  difficulty          Int      @default(2)
+  sourceDoc           String
+  sourcePage          String
+  sourceType          String   // SOURCE_DOCUMENT | CORRECTED_FROM_SOURCE | AI_AUTHORED
+  verificationStatus  String   @default("VERIFIED")
+  published           Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  unit                Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  attempts            SpeakingAttempt[]
+
+  @@index([unitId, category])
+}
+
+model SpeakingAttempt {
+  id                   String        @id @default(cuid())
+  userId               String
+  speakingTopicId      String
+  transcript           String
+  durationSec          Int           @default(0)
+  grammarFeedback      String
+  vocabFeedback        String
+  relevanceFeedback    String
+  improvedAnswer       String
+  rubricScore          Int?          // Null if pending teacher evaluation; transcript-only rubric (explicitly NOT acoustic pronunciation)
+  evaluationStatus     String        @default("TRANSCRIPT_REVIEWED") // TRANSCRIPT_REVIEWED | PENDING_INSTRUCTOR | INSTRUCTOR_GRADED
+  acousticDisclaimer   String        @default("Hệ thống chỉ phân tích văn bản (transcript) về ngữ pháp, từ vựng và độ sát đề; không giả lập điểm phát âm âm học.")
+  createdAt            DateTime      @default(now())
+
+  user                 User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  speakingTopic        SpeakingTopic @relation(fields: [speakingTopicId], references: [id], onDelete: Cascade)
+
+  @@index([userId, speakingTopicId])
+}
+
+model Question {
+  id                   String   @id @default(cuid())
+  code                 String   @unique
+  unitId               Int
+  skill                String   // GRAMMAR | VOCABULARY | READING | LISTENING | SPEAKING
+  pool                 String   @default("PRACTICE") // PRACTICE | DIAGNOSTIC | MINI_TEST | MASTERY_TEST | RETEST | MOCK_1 | MOCK_2 | MOCK_3 | MOCK_4 | MOCK_5
+  questionType         String   // MCQ | FILL_BLANK | ERROR_CORRECTION | TRANSFORMATION | ORDERING | CONJUGATION | COMPLETION | VI_TO_EN | TRUE_FALSE | TFNG | MATCHING | DICTATION
+  prompt               String
+  contextText          String?
+  optionsJson          String?  // JSON string[] for MCQ/Matching/Ordering tokens
+  correctAnswer        String
+  acceptedAnswersJson  String?  // JSON string[] of alternate valid normalized answers
+  explanationVi        String
+  formulaRef           String?
+  componentAnalysisVi  String?
+  distractorAnalysisVi String?
+  evidenceQuote        String?  // Reading/Listening paragraph + sentence citation
+  errorCategory        String   @default("STRUCTURE") // VERB_CONJUGATION | TENSE | PREPOSITION | STRUCTURE | VOCABULARY | READING | LISTENING | SPELLING | SPEAKING
+  difficulty           Int      @default(2) // 1..5
+  grammarTopicId       String?
+  readingPassageId     String?
+  listeningLessonId    String?
+  vocabWordRef         String?
+  sourceDoc            String
+  sourcePage           String
+  sourceType           String   // SOURCE_DOCUMENT | CORRECTED_FROM_SOURCE | AI_AUTHORED
+  verificationStatus   String   @default("VERIFIED")
+  published            Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  unit                 Unit             @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  grammarTopic         GrammarTopic?    @relation(fields: [grammarTopicId], references: [id], onDelete: SetNull)
+  readingPassage       ReadingPassage?  @relation(fields: [readingPassageId], references: [id], onDelete: SetNull)
+  listeningLesson      ListeningLesson? @relation(fields: [listeningLessonId], references: [id], onDelete: SetNull)
+  userAnswers          UserAnswer[]
+  mistakes             Mistake[]
+
+  @@index([unitId, skill, pool])
+  @@index([published, verificationStatus])
+}
+
+model ExamTemplate {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  title               String
+  examType            String   // DIAGNOSTIC | MINI_TEST | MASTERY_TEST | FINAL_MOCK
+  unitId              Int?     // Null for full Diagnostic / Final Mock
+  description         String
+  isSimulatedNotice   String   @default("Đây là đề thi mô phỏng tự biên soạn bám sát giáo trình Top Notch 2 (ENT203), KHÔNG phải đề thi thật chính thức của Đại học FPT.")
+  durationMinutes     Int      @default(60)
+  totalQuestions      Int      @default(50)
+  passingScore        Int      @default(90)
+  listeningMaxReplays Int      @default(2)
+  speakingPrepSec     Int      @default(60)
+  speakingAnswerSec   Int      @default(90)
+  weightsJson         String   // JSON {READING, LISTENING, VOCABULARY, GRAMMAR, SPEAKING}
+  poolTag             String   // e.g. MOCK_1, DIAGNOSTIC, UNIT_1_MASTERY
+  difficulty          Int      @default(3)
+  requiresMasteryGate Boolean  @default(false)
+  published           Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  attempts            ExamAttempt[]
+}
+
+model ExamAttempt {
+  id                  String    @id @default(cuid())
+  userId              String
+  examTemplateId      String
+  status              String    @default("IN_PROGRESS") // IN_PROGRESS | SUBMITTED | AUTO_SUBMITTED | EXPIRED
+  startedAt           DateTime  @default(now())
+  expiresAt           DateTime
+  submittedAt         DateTime?
+  timeSpentSec        Int       @default(0)
+  questionIdsJson     String    // Ordered JSON string[] of assigned question IDs
+  draftAnswersJson    String    @default("{}") // JSON Record<questionId, string>
+  flaggedIdsJson      String    @default("[]") // JSON string[]
+  listeningPlaysJson  String    @default("{}") // JSON Record<lessonId, number>
+  tabLeaveCount       Int       @default(0)
+  totalScore          Float?
+  skillScoresJson     String?   // JSON Record<skill, {correct, total, percent}>
+  correctCount        Int?
+  wrongCount          Int?
+  unansweredCount     Int?
+  reportSummaryJson   String?   // JSON strengths, weaknesses, recommendedUnits, comparison
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  user                User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examTemplate        ExamTemplate @relation(fields: [examTemplateId], references: [id], onDelete: Cascade)
+  answers             UserAnswer[]
+
+  @@index([userId, status])
+  @@index([examTemplateId])
+}
+
+model UserAnswer {
+  id            String       @id @default(cuid())
+  userId        String
+  questionId    String
+  examAttemptId String?
+  mode          String       @default("PRACTICE") // PRACTICE | DIAGNOSTIC | MINI_TEST | MASTERY_TEST | RETEST | FINAL_MOCK | FIX_WEAKNESS
+  submittedText String
+  isCorrect     Boolean
+  timeSpentSec  Int          @default(0)
+  createdAt     DateTime     @default(now())
+
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question      Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  examAttempt   ExamAttempt? @relation(fields: [examAttemptId], references: [id], onDelete: Cascade)
+
+  @@index([userId, questionId])
+  @@index([examAttemptId])
+}
+
+model Mistake {
+  id                    String    @id @default(cuid())
+  userId                String
+  questionId            String
+  unitId                Int
+  skill                 String
+  topic                 String
+  formulaRef            String?
+  errorCategory         String    // VERB_CONJUGATION | TENSE | PREPOSITION | STRUCTURE | VOCABULARY | READING | LISTENING | SPELLING | SPEAKING
+  userWrongAnswer       String
+  correctAnswer         String
+  reasonVi              String
+  mistakeCount          Int       @default(1)
+  retestCorrectCount    Int       @default(0) // Must reach >= 2 on DIFFERENT equivalent questions to resolve
+  retestQuestionIdsJson String    @default("[]") // Tracks distinct question IDs passed during retest
+  resolved              Boolean   @default(false)
+  firstOccurredAt       DateTime  @default(now())
+  lastOccurredAt        DateTime  @default(now())
+  lastReviewedAt        DateTime?
+  resolvedAt            DateTime?
+
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question              Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  unit                  Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, resolved, errorCategory])
+}
+
+model MasteryProgress {
+  id                  String    @id @default(cuid())
+  userId              String
+  unitId              Int
+  skill               String    // OVERALL | GRAMMAR | VOCABULARY | READING | LISTENING | SPEAKING
+  theoryCompleted     Boolean   @default(false)
+  practiceCompleted   Int       @default(0)
+  practiceRequired    Int       @default(10)
+  miniTestScore       Float?
+  masteryTestScore    Float?
+  retestPassed        Boolean   @default(false)
+  retestScore         Float?
+  coreMistakesCleared Boolean   @default(true)
+  masteryScore        Float     @default(0) // 0..100 computed honestly from real assessments
+  status              String    @default("LOCKED") // LOCKED | IN_PROGRESS | NEEDS_RETEST | MASTERED
+  unlockedAt          DateTime?
+  masteredAt          DateTime?
+  updatedAt           DateTime  @updatedAt
+
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit                Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, unitId, skill])
+  @@index([userId, status])
+}
+
+model StudySession {
+  id          String    @id @default(cuid())
+  userId      String
+  module      String    // GRAMMAR | VOCABULARY | READING | LISTENING | SPEAKING | MOCK_TEST | CRAM | AI_TEACHER
+  unitId      Int?
+  durationSec Int       @default(0)
+  itemsDone   Int       @default(0)
+  startedAt   DateTime  @default(now())
+  endedAt     DateTime?
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+model ReviewSchedule {
+  id                 String    @id @default(cuid())
+  userId             String
+  itemType           String    // VOCABULARY | GRAMMAR | MISTAKE
+  itemId             String
+  unitId             Int
+  stageIndex         Int       @default(0) // 0=new, 1=10m, 2=1d, 3=3d, 4=7d, 5=14d (mastered requires >=3 consecutive multi-interval passes)
+  consecutiveCorrect Int       @default(0)
+  totalReviews       Int       @default(0)
+  totalLapses        Int       @default(0)
+  status             String    @default("LEARNING") // NEW | LEARNING | REVIEWING | MASTERED
+  nextReviewAt       DateTime  @default(now())
+  lastReviewedAt     DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, itemId])
+  @@index([userId, nextReviewAt])
+}
+
+model AiChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      String   // USER | ASSISTANT
+  mode      String   @default("TUTOR") // TUTOR | EXPLAIN | PLAN | RETEACH | DIAGNOSTIC_COACH
+  unitId    Int?
+  content   String
+  provider  String   @default("offline")
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model ContentRevision {
+  id          String   @id @default(cuid())
+  entityType  String   // UNIT | GRAMMAR | VOCABULARY | READING | LISTENING | SPEAKING | QUESTION | EXAM_TEMPLATE
+  entityId    String
+  action      String   // CREATE | UPDATE | APPROVE | REJECT | CORRECT | DELETE | IMPORT | RESTORE
+  summary     String
+  diffJson    String?
+  userId      String?
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
